@@ -96,6 +96,40 @@ def test_verified_inputs_override_yfinance(tmp_path):
     assert c["inputs_as_of"] == "2026-09-30" and "_note" not in c
 
 
+def test_value_curve_matches_dcf_and_rises_with_growth():
+    curve = V.value_curve(1000, 0.09, 0.025, 500, 100, [-0.05, 0.0, 0.05])
+    assert curve[0.0] == pytest.approx(V.dcf(1000, [0.0] * 5, 0.09, 0.025, 500, 100)["value_per_share"])
+    assert curve.is_monotonic_increasing
+
+
+def test_monte_carlo_with_no_uncertainty_equals_dcf():
+    mc = V.monte_carlo(1000, 500, 100, 0.09, 0.0, 0.02, 0.0, 0.025, 0.0, n=50)
+    expected = V.dcf(1000, [0.02] * 5, 0.09, 0.025, 500, 100)["value_per_share"]
+    assert mc["values"] == pytest.approx([expected] * 50)
+
+
+def test_monte_carlo_is_repeatable_and_keeps_terminal_growth_below_wacc():
+    a = V.monte_carlo(1000, 500, 100, 0.09, 0.02, 0.02, 0.05, 0.025, 0.02, n=5000, seed=1)
+    b = V.monte_carlo(1000, 500, 100, 0.09, 0.02, 0.02, 0.05, 0.025, 0.02, n=5000, seed=1)
+    assert (a["values"] == b["values"]).all()
+    assert (a["wacc"] - a["g"] >= 0.01 - 1e-12).all()
+    assert (a["values"] > -1e9).all() and (a["values"] < 1e9).all()
+
+
+def test_sbc_as_cash_cost_lowers_value():
+    c = T.synthetic_company()
+    base = T.analyse(c, T.synthetic_peers())["dcf"]["value_per_share"]
+    c_sbc = dict(c, fcf0=c["fcf0"] - 0.3e9)
+    assert T.analyse(c_sbc, T.synthetic_peers())["dcf"]["value_per_share"] < base
+
+
+def test_snapshot_keeps_optional_sbc(tmp_path):
+    c = dict(T.synthetic_company(), sbc=0.3e9)
+    S.save_snapshot(S.build_snapshot("SYN", c, T.synthetic_peers()), c["hist"], folder=str(tmp_path))
+    c2, _, _ = S.load_snapshot("SYN", folder=str(tmp_path))
+    assert c2["sbc"] == 0.3e9
+
+
 def test_snapshot_round_trip_gives_same_valuation(tmp_path):
     c, peers = T.synthetic_company(), T.synthetic_peers()
     snap = S.build_snapshot("SYN", c, peers)

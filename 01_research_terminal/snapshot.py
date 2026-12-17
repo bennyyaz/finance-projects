@@ -3,6 +3,8 @@
 Usage (from inside 01_research_terminal/):
     python snapshot.py PYPL XYZ FOUR FISV GPN FIS
 
+    python snapshot.py --reapply PYPL       # fold an updated inputs/PYPL.json in, keeping the same prices
+
 Writes snapshots/PYPL.json (inputs, peers, assumptions, scenarios, sources) and snapshots/PYPL_prices.csv.
 Refuses to save if a required input is missing, so a broken Yahoo pull never reaches the site.
 """
@@ -19,6 +21,7 @@ import terminal as T
 
 SNAP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "snapshots")
 COMPANY_KEYS = ("price", "shares", "beta", "debt", "cash", "revenue", "ebitda", "net_income", "equity", "fcf0")
+OPTIONAL_KEYS = ("sbc",)  # stock-based compensation, from inputs/<TICKER>.json when checked
 PEER_KEYS = ("price", "shares", "debt", "cash", "ebitda", "net_income", "revenue")
 
 
@@ -42,7 +45,7 @@ def build_snapshot(ticker, c, peers: pd.DataFrame, scenarios=None, assumptions=N
         "created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "price_date": str(c["hist"].index[-1].date()) if "hist" in c and len(c["hist"]) else None,
         "currency": c.get("currency"),
-        "company": {k: float(c[k]) for k in COMPANY_KEYS},
+        "company": {k: float(c[k]) for k in COMPANY_KEYS + OPTIONAL_KEYS if c.get(k) is not None},
         "inputs_as_of": c.get("inputs_as_of", ""),
         "verified": verified or {},
         "news": list(c.get("news", []))[:5],
@@ -96,7 +99,33 @@ def _verified_file(ticker):
             "sources": v.get("_sources", {})}
 
 
+def reapply_verified(ticker, folder=SNAP_DIR):
+    """Fold the current inputs/<TICKER>.json into an existing snapshot without fetching new prices,
+    so a newly checked figure can be added while every market number stays as of the original date."""
+    path = os.path.join(folder, f"{ticker}.json")
+    with open(path, encoding="utf-8") as f:
+        snap = json.load(f)
+    ver = _verified_file(ticker)
+    if not ver:
+        raise ValueError(f"no inputs/{ticker}.json to apply")
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "inputs", f"{ticker}.json"),
+              encoding="utf-8") as f:
+        raw = json.load(f)
+    for k in ver["fields"]:
+        snap["company"][k] = float(raw[k])
+    snap["verified"] = ver
+    snap["inputs_as_of"] = ver["as_of"]
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(snap, f, indent=2)
+    return snap
+
+
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--reapply":
+        s = reapply_verified(sys.argv[2].upper())
+        print(f"Re-applied checked inputs to snapshots/{s['ticker']}.json: {', '.join(s['verified']['fields'])} "
+              f"(prices unchanged, as of {s['price_date']}).")
+        sys.exit(0)
     if len(sys.argv) < 3:
         sys.exit("Usage: python snapshot.py TICKER PEER1 PEER2 [PEER3 ...]")
     ticker, peer_list = sys.argv[1].upper(), [p.upper() for p in sys.argv[2:]]

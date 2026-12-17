@@ -42,12 +42,11 @@ Getting the inputs right changed the answer. Yahoo's FY2025 debt figure left out
 ## Limitations
 
 - The growth paths are my judgment, anchored to company guidance rather than consensus estimates. Guidance can be wrong, and the market's discount may reflect competitive risk in branded checkout that a five-year cash flow path does not capture.
-- Free cash flow is GAAP and before stock-based compensation. PayPal's adjusted free cash flow runs higher because it adds back the timing of buy-now-pay-later loans sold to third parties. Stock-based compensation was about $1.0B over the last 12 months, and treating it as a cash cost would lower every scenario.
+- Free cash flow is GAAP and before stock-based compensation. PayPal's adjusted free cash flow runs higher because it adds back the timing of buy-now-pay-later loans sold to third parties. Stock-based compensation was $0.98B over the last 12 months. Counting it as a cash cost lowers the scenarios to $61.10 (bear), $90.45 (base) and $109.46 (bull), and the market-implied decline shrinks from 12.6% to 9.0% a year. The bear case is still 14% above the price.
 - The discount rate rests on estimates. Beta (1.28) is Yahoo's raw regression, the cost of debt is an assumption, and peer data was not checked against filings. Long-term investments ($4.8B) were left out of cash on purpose.
 
 ## What I would do next
 
-- Add stock-based compensation as a cash cost and show how much each scenario falls.
 - Compare the growth paths with analyst consensus rather than only company guidance.
 - Run the same model on Fiserv, which trades at a similar multiple, to test whether the market is discounting the whole processing group or PayPal specifically.
 

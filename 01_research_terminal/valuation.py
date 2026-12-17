@@ -70,6 +70,29 @@ def reverse_dcf(fcf0, wacc_, g, net_debt, shares, price, years=5, lo=-0.5, hi=0.
     return brentq(f, lo, hi)
 
 
+def value_curve(fcf0, wacc_, g, net_debt, shares, growths, years=5) -> pd.Series:
+    """Value per share for each constant 5-year growth rate in `growths` (the reverse DCF, drawn as a line)."""
+    return pd.Series({x: dcf(fcf0, [x] * years, wacc_, g, net_debt, shares)["value_per_share"] for x in growths})
+
+
+def monte_carlo(fcf0, net_debt, shares, wacc_mu, wacc_sd, growth_mu, growth_sd, g_mu, g_sd,
+                years=5, n=10_000, seed=0, min_spread=0.01):
+    """Simulated DCF values. Each draw picks one WACC, one constant growth rate for years 1-5 and one terminal
+    growth rate, independently from normal distributions. WACC is kept between 4% and 20%, and terminal growth is
+    capped at WACC minus `min_spread` so the Gordon formula stays finite. Same seed, same answer."""
+    rng = np.random.default_rng(seed)
+    w = np.clip(rng.normal(wacc_mu, wacc_sd, n), 0.04, 0.20)
+    gr = rng.normal(growth_mu, growth_sd, n)
+    g = np.minimum(rng.normal(g_mu, g_sd, n), w - min_spread)
+    t = np.arange(1, years + 1)[:, None]                      # years x draws
+    fcf = fcf0 * (1 + gr) ** t
+    disc = (1 + w) ** t
+    pv = (fcf / disc).sum(axis=0)
+    pv_tv = fcf[-1] * (1 + g) / (w - g) / disc[-1]
+    values = (pv + pv_tv - net_debt) / shares
+    return {"values": values, "wacc": w, "growth": gr, "g": g}
+
+
 # ---------- 3. Comparable companies ----------
 def comps_table(peers: pd.DataFrame) -> pd.DataFrame:
     """peers needs columns: price, shares, debt, cash, ebitda, net_income, revenue. Index = ticker."""

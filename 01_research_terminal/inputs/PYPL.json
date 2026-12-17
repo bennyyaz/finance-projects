@@ -5,7 +5,9 @@
   "debt": 13472000000,
   "cash": 10280000000,
   "shares": 830658298,
+  "sbc": 977000000,
   "_sources": {
+    "sbc": "TTM stock-based compensation from the cash flow statement (ShareBasedCompensation): FY2025 1.002B - 9M2025 0.792B + 9M2026 0.767B = 0.977B. 10-K accn 0001633917-26-000024, 10-Q accns 0001633917-25-000196 and 0001633917-26-000088. Used only by the website's SBC toggle.",
     "fcf0": "TTM operating cash flow 7.093B (FY2025 6.416 - 9M2025 4.032 + 9M2026 4.709) minus TTM capex 0.794B (0.852 - 0.658 + 0.600). 10-K accn 0001633917-26-000024, 10-Q accn 0001633917-26-000088.",
     "debt": "DebtCurrent 2.533B + LongTermDebtNoncurrent 10.939B at 2026-09-30, 10-Q accn 0001633917-26-000088; matches 'Debt totaled $13.5 billion' in the Q3'26 earnings release. (yfinance Total Debt 9.99B was the FY2025 long-term portion only; FY2025 short-term debt was 1.596B.)",
     "cash": "CashAndCashEquivalents 7.160B + ShortTermInvestments 3.120B at 2026-09-30, 10-Q accn 0001633917-26-000088. Long-term investments (4.785B) deliberately excluded: less liquid and include strategic stakes.",

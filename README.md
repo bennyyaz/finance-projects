@@ -3,7 +3,7 @@
 Three projects covering equity valuation, financial statement analysis and FP&A forecasting.
 Status: Project 1 built, tested, and run live on PayPal with filing-checked inputs and guidance-based growth scenarios; Projects 2 and 3 not started.
 
-Tests: `pytest tests -q` (17 passing, Project 1 only).
+Tests: `pytest tests -q` (22 passing, Project 1 only). Live site: https://bennyyaz-research-terminal.streamlit.app.
 
 ## 1. Equity Research Terminal
 **Question:** What is PayPal (PYPL) worth, and which assumption drives that answer?
@@ -76,6 +76,14 @@ streamlit run 01_research_terminal/app.py           # the website, locally
 
 ## Website
 The web app (`01_research_terminal/app.py`) reads only the saved files in `01_research_terminal/snapshots/` and never calls Yahoo. That keeps it fast, and it can't break when Yahoo blocks cloud servers. Visitors can change the cost-of-capital inputs and edit the growth scenarios. Their changes stay in their own browser session. A DEMO option uses the fictional SynthCo.
+
+Pages:
+- **Overview**: the thesis, in `content/overview_<TICKER>.md` (edit that file to change the wording), with the headline numbers.
+- **Valuation**: a growth slider plotted against the market-implied rate, editable scenarios, a 10,000-run Monte Carlo, the sensitivity heatmap, price history and peer multiples.
+- **Methodology and sources**: the formula, sourced assumptions, filing-checked inputs and the full write-up.
+- **About**: appears once `content/about.md` exists.
+
+A sidebar toggle counts stock-based compensation ($0.98B over the trailing 12 months, from SEC filings) as a cash cost. Charts are Plotly (`charts.py`) and show exact values on hover.
 
 To add or refresh a company: run `snapshot.py` from inside `01_research_terminal/`. It refuses to save if any input is missing. If `inputs/<TICKER>.json` exists, the filing-checked figures replace Yahoo's and are listed with their sources on the site. Then commit the new `snapshots/` files.
 
