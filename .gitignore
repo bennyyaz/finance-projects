@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+*.pyc
+
+# local tool settings (contain paths on this machine)
+.claude/
+
+# never commit secrets
+.streamlit/secrets.toml
+.env
